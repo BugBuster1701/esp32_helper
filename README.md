@@ -37,3 +37,14 @@ Die Werte werden mit `store()` gespeichert und mit `load()` geladen. Wurde noch 
 Nutzung siehe Datei `rtc_store_struct_test.py`
 
 Details siehe [RTCStore Readme](./RTCStore/README.md)
+
+## MorseCodeGenerator
+Klasse gibt einen Text als Morsecode über einen GPIO Pin aus, z.B. auf einer LED.
+
+Beim Anlegen wird der LED Pin angegeben (Standard 22, die interne LED beim Lolin32 Lite). Für LEDs, die bei LOW leuchten, wird zusätzlich die negative Logik aktiviert.
+
+Ausgegeben werden nur die Buchstaben A bis Z und Leerzeichen, alle anderen Zeichen werden übersprungen.
+
+Nutzung siehe Datei `morsecode_generator_led_test.py`
+
+Details siehe [MorseCodeGenerator Readme](./MorseCodeGenerator/README.md)

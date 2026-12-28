@@ -8,7 +8,7 @@ Sammlung eigenständiger MicroPython-Hilfsklassen für den ESP32. Der Code läuf
 
 ## Aufbau
 
-- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`. Ausnahme ist `RTCStore/`: dort heißen die Dateien `rtc_store_struct.py` und `rtc_store_struct_test.py`.
+- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`. Ausnahmen sind `RTCStore/` mit `rtc_store_struct.py` und `rtc_store_struct_test.py` sowie `MorseCodeGenerator/` mit `morsecode_generator_led.py` und `morsecode_generator_led_test.py`.
 - Die README beschreibt jede Klasse in einem eigenen Abschnitt und verweist für die Nutzung auf die `_test.py`-Datei.
 - Die Beispiele importieren flach (`from wlan_helper import WLANHelper`). Klasse und Beispiel müssen auf dem Board also im selben Verzeichnis oder im `sys.path` liegen.
 - `MQTTHelper` braucht zwei weitere Module: `umqttsimple.py` (im selben Verzeichnis) und für das Beispiel `wlan_helper.py` aus `wlan_helper/`. `mqtt_helper.py` selbst baut keine WLAN-Verbindung auf, sie muss vor `mqtt_connect()` stehen.
@@ -54,6 +54,14 @@ Dort müssen zusätzlich Adresse, Port, Benutzer und Passwort des MQTT-Brokers e
 - `store(temperature, humidity)` packt beide Werte mit `struct.pack('ff', ...)` (8 Byte) in den RTC-Speicher, `load()` gibt sie als Tupel zurück. Ist der Speicher leer, kommt `(None, None)`.
 - `store()` überschreibt den gesamten Inhalt von `RTC().memory()`. `load()` erwartet dort genau diese 8 Byte, bei Daten anderer Länge wirft `struct.unpack` einen Fehler.
 - `rtc_store_struct_test.py` braucht keine Einträge und überschreibt den RTC-Speicher mit Testwerten.
+
+## MorseCodeGenerator
+
+- `blink_morse(text)` ruft `text_to_morse()` und danach `morse_to_blink()` auf und blockiert mit `sleep_ms`, bis alles ausgegeben ist.
+- Der Konstruktor nimmt `led_pin` (Standard 22, interne LED beim Lolin32 Lite) und `led_negativ` (Standard `False`). Für die interne LED des Lolin32 Lite muss `led_negativ=True` sein.
+- `MORSE_CODE` enthält nur die Buchstaben A bis Z. Ziffern, Umlaute und Satzzeichen werden ohne Meldung übersprungen.
+- `text_to_morse()` trennt Buchstaben durch ein Leerzeichen und Wörter durch drei. `morse_to_blink()` verlässt sich darauf. Die Zeiten stehen in `MorseCodeGenerator/README.md`, nach der letzten Ausgabe folgen noch 300 ms Pause.
+- `morsecode_generator_led_test.py` braucht keine Einträge und blinkt `SOS` auf Pin 22.
 
 ## Konventionen
 
