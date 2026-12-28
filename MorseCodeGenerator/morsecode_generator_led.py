@@ -40,26 +40,28 @@ class MorseCodeGenerator:
 
     # Konvertiert Morse Code zu blinkenden LED-Signalen
     def morse_to_blink(self, morse_code):
-        for char in morse_code:
-            if char == " ":
-                # Wortabstand
-                sleep_ms(7 * 100)
-                continue
+        # Wörter sind durch drei Leerzeichen getrennt, Buchstaben durch eines
+        for word_index, word in enumerate(morse_code.split("   ")):
+            if word_index > 0:
+                sleep_ms(700)  # Wortabstand
 
-            for i, symbol in enumerate(char):
-                # Punkt = 1 Einheit, Strich = 3 Einheiten
-                duration = 100 if symbol == "." else 300
+            for letter_index, letter in enumerate(word.split()):
+                if letter_index > 0:
+                    sleep_ms(300)  # Abstand zwischen Buchstaben
 
-                self.led_on()
-                sleep_ms(duration)
-                self.led_off()
+                for symbol_index, symbol in enumerate(letter):
+                    if symbol_index > 0:
+                        sleep_ms(100)  # Abstand zwischen Punkten und Strichen
 
-                # Abstand zwischen Morsezeichen
-                if i < len(char) - 1:
-                    sleep_ms(100)
+                    # Punkt = 1 Einheit, Strich = 3 Einheiten
+                    duration = 100 if symbol == "." else 300
 
-            # Abstand zwischen Buchstaben
-            sleep_ms(300)
+                    self.led_on()
+                    sleep_ms(duration)
+                    self.led_off()
+
+        # Pause am Ende, damit ein folgender Aufruf nicht direkt anschließt
+        sleep_ms(300)
 
     # Blinkt den Morse Code für den gegebenen Text
     def blink_morse(self, text):
