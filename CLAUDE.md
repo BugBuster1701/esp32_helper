@@ -1,0 +1,38 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Überblick
+
+Sammlung eigenständiger MicroPython-Hilfsklassen für den ESP32. Der Code läuft auf dem Board, nicht unter CPython: Module wie `machine`, `network` und `ubinascii` sowie `time.sleep_ms` gibt es auf dem PC nicht.
+
+## Aufbau
+
+- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`.
+- Die README beschreibt jede Klasse in einem eigenen Abschnitt und verweist für die Nutzung auf die `_test.py`-Datei.
+- Die Beispiele importieren flach (`from wlan_helper import WLANHelper`). Klasse und Beispiel müssen auf dem Board also im selben Verzeichnis oder im `sys.path` liegen.
+
+## Ausführen und Testen
+
+Es gibt keinen Build, keinen Linter und kein Test-Framework. Die `_test.py`-Dateien sind Skripte, die auf einem angeschlossenen ESP32 laufen und deren Ausgabe man in der Konsole prüft. `pytest` funktioniert dafür nicht.
+
+Das Repository legt kein Werkzeug zum Übertragen fest. Mit `mpremote` geht es zum Beispiel so, ohne Dateien auf das Board zu kopieren:
+
+```
+cd wlan_helper
+mpremote mount . run wlan_helper_test.py
+```
+
+In `wlan_helper_test.py` müssen vorher SSID, Passwort und Hostname eingetragen werden. Echte Zugangsdaten nicht committen.
+
+## WLANHelper
+
+- `wlan_connect()` scannt, wählt unter den Access Points mit exakt passender SSID den mit dem höchsten RSSI und verbindet gezielt mit dessen BSSID. Diese Auswahl ist der Zweck der Klasse (Router plus Repeater mit gleicher SSID) und muss bei Änderungen erhalten bleiben.
+- Ergebnisse stehen danach in Attributen (`mac_address`, `network_config`, `rssi`, `access_point`, `available_networks`), die Methode gibt nichts zurück.
+- Wird die SSID nicht gefunden oder kommt innerhalb von `timeout` Sekunden (Standard 30) keine Verbindung zustande, wirft sie `OSError`. Nach einem Timeout ist das WLAN-Interface deaktiviert.
+- Der Ländercode ist fest auf `DE` gesetzt.
+
+## Konventionen
+
+- Kommentare und README auf Deutsch, Konsolenausgaben und Fehlermeldungen der Klassen sowie Commit-Nachrichten auf Englisch.
+- Die `.gitignore` ist die allgemeine Python-Vorlage und ignoriert `lib/`. Ein Verzeichnis dieses Namens, wie es auf MicroPython-Boards üblich ist, würde nicht eingecheckt.
