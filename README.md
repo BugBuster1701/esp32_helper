@@ -12,4 +12,6 @@ Sinnvoll wenn es z.B. neben dem WLAN Router noch Repeater gibt.
 
 Die eigene IP Adresse wird über DHCP ausgehandelt.
 
+Kommt innerhalb von 30 Sekunden keine Verbindung zustande (z.B. bei falschem Passwort), wird ein `OSError` ausgelöst. Die Wartezeit lässt sich anpassen, z.B. `wlan_connect(timeout=10)`.
+
 Nutzung siehe Datei `wlan_helper_test.py`

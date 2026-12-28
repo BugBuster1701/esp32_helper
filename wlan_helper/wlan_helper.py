@@ -15,7 +15,8 @@ class WLANHelper:
         self.access_point = None
         self.available_networks = []
 
-    def wlan_connect(self):
+    # timeout: maximale Wartezeit auf die Verbindung in Sekunden
+    def wlan_connect(self, timeout=30):
         # Ländereinstellung
         network.country('DE')
 
@@ -80,7 +81,15 @@ class WLANHelper:
             # Fehler beim Verbindungsaufbau weitergeben.
             raise
 
+        start = time.ticks_ms()
+
         while not wlan.isconnected():
+            if time.ticks_diff(time.ticks_ms(), start) >= timeout * 1000:
+                # Weitere Verbindungsversuche im Hintergrund beenden.
+                wlan.disconnect()
+                wlan.active(False)
+                raise OSError("WLAN connection to '{}' timed out after {} s".format(self.ssid, timeout))
+
             time.sleep(1)
             machine.idle()
 
