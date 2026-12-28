@@ -8,7 +8,7 @@ Sammlung eigenständiger MicroPython-Hilfsklassen für den ESP32. Der Code läuf
 
 ## Aufbau
 
-- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`.
+- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`. Ausnahme ist `RTCStore/`: dort heißen die Dateien `rtc_store_struct.py` und `rtc_store_struct_test.py`.
 - Die README beschreibt jede Klasse in einem eigenen Abschnitt und verweist für die Nutzung auf die `_test.py`-Datei.
 - Die Beispiele importieren flach (`from wlan_helper import WLANHelper`). Klasse und Beispiel müssen auf dem Board also im selben Verzeichnis oder im `sys.path` liegen.
 - `MQTTHelper` braucht zwei weitere Module: `umqttsimple.py` (im selben Verzeichnis) und für das Beispiel `wlan_helper.py` aus `wlan_helper/`. `mqtt_helper.py` selbst baut keine WLAN-Verbindung auf, sie muss vor `mqtt_connect()` stehen.
@@ -48,6 +48,12 @@ Dort müssen zusätzlich Adresse, Port, Benutzer und Passwort des MQTT-Brokers e
 - Lehnt der Broker die Anmeldung ab (`MQTTException`, z.B. falsches Passwort), wirft `mqtt_connect()` `OSError` und startet nicht neu.
 - `topic_pub` wird nur gespeichert. `mqtt_publish()` erwartet das vollständige Topic.
 - `umqttsimple.py` stammt von Random Nerd Tutorials (Rui Santos) und ist angepasst: `publish()` wandelt `float` in Text mit zwei Nachkommastellen um, und Texte werden vor der Längenberechnung als UTF-8 kodiert (Umlaute). QoS 2 wird nicht unterstützt.
+
+## RTCStore
+
+- `store(temperature, humidity)` packt beide Werte mit `struct.pack('ff', ...)` (8 Byte) in den RTC-Speicher, `load()` gibt sie als Tupel zurück. Ist der Speicher leer, kommt `(None, None)`.
+- `store()` überschreibt den gesamten Inhalt von `RTC().memory()`. `load()` erwartet dort genau diese 8 Byte, bei Daten anderer Länge wirft `struct.unpack` einen Fehler.
+- `rtc_store_struct_test.py` braucht keine Einträge und überschreibt den RTC-Speicher mit Testwerten.
 
 ## Konventionen
 

@@ -1,4 +1,4 @@
-# RTSStore
+# RTCStore
 Diese Micropython Klasse speichert zwei float Werte, Temperatur und Luftfeuchtigkeit, in dem RTC Speicher eines ESP32.
 Die Werte können mit der Funktion store() gespeichert und mit der Funktion load() wieder geladen werden.
 

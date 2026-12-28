@@ -28,3 +28,12 @@ Lehnt der Broker die Anmeldung ab (z.B. bei falschem Passwort), wird ein `OSErro
 Nutzung siehe Datei `mqtt_helper_test.py`
 
 Details siehe [MQTTHelper Readme](./mqtt_helper/README.md)
+
+## RTCStore
+Klasse speichert Temperatur und Luftfeuchtigkeit (zwei `float` Werte) im RTC Speicher des ESP32 und lädt sie wieder, z.B. um Messwerte über einen Deep Sleep zu behalten.
+
+Die Werte werden mit `store()` gespeichert und mit `load()` geladen. Wurde noch nichts gespeichert, liefert `load()` `(None, None)`.
+
+Nutzung siehe Datei `rtc_store_struct_test.py`
+
+Details siehe [RTCStore Readme](./RTCStore/README.md)
