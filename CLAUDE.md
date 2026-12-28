@@ -27,8 +27,8 @@ In `wlan_helper_test.py` müssen vorher SSID, Passwort und Hostname eingetragen 
 
 ## WLANHelper
 
-- `wlan_connect()` scannt, wählt unter den Access Points mit exakt passender SSID den mit dem höchsten RSSI und verbindet gezielt mit dessen BSSID. Diese Auswahl ist der Zweck der Klasse (Router plus Repeater mit gleicher SSID) und muss bei Änderungen erhalten bleiben.
-- Ergebnisse stehen danach in Attributen (`mac_address`, `network_config`, `rssi`, `access_point`, `available_networks`), die Methode gibt nichts zurück.
+- `wlan_connect()` scannt, wählt unter den Access Points mit exakt passender SSID den mit dem höchsten RSSI und verbindet gezielt mit dessen BSSID. Scan, SSID-Filter und Auswahl stecken in `wlan_strongest_ap()`, das `available_networks` und `access_point` setzt und die BSSID als `bytes` zurückgibt. Das Interface muss dafür aktiv sein. Diese Auswahl ist der Zweck der Klasse (Router plus Repeater mit gleicher SSID) und muss bei Änderungen erhalten bleiben.
+- Ergebnisse stehen danach in Attributen (`mac_address`, `network_config`, `rssi`, `access_point`, `available_networks`), `wlan_connect()` gibt nichts zurück.
 - Wird die SSID nicht gefunden oder kommt innerhalb von `timeout` Sekunden (Standard 30) keine Verbindung zustande, wirft sie `OSError`. Nach einem Timeout ist das WLAN-Interface deaktiviert.
 - Der Ländercode ist fest auf `DE` gesetzt.
 

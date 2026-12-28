@@ -38,39 +38,7 @@ class WLANHelper:
             wlan.disconnect()
             time.sleep_ms(200)
 
-        print("Scanning for WLAN networks...")
-
-        # Verfügbare WLAN-Netze scannen
-        self.available_networks = wlan.scan()
-
-        # Nur Access Points mit exakt passender SSID berücksichtigen.
-        matching_networks = [
-            ap for ap in self.available_networks
-            if ap[0].decode("utf-8") == self.ssid
-        ]
-
-        if not matching_networks:
-            raise OSError("WLAN network '{}' not found".format(self.ssid))
-
-        # Stärksten Access Point anhand des RSSI auswählen.
-        # Ein höherer (weniger negativer) RSSI-Wert ist besser.
-        strongest_ap = max(matching_networks, key=lambda ap: ap[3])
-
-        ssid, bssid, channel, rssi, authmode, hidden = strongest_ap
-
-        self.access_point = {
-            "ssid": ssid.decode("utf-8"),
-            "bssid": ubinascii.hexlify(bssid, ":").decode("utf-8"),
-            "channel": channel,
-            "rssi": rssi,
-            "authmode": authmode
-        }
-
-        print("Selected access point:")
-        print("  SSID:   {}".format(self.access_point["ssid"]))
-        print("  BSSID:  {}".format(self.access_point["bssid"]))
-        print("  Channel: {}".format(self.access_point["channel"]))
-        print("  RSSI:   {} dBm".format(self.access_point["rssi"]))
+        bssid = self.wlan_strongest_ap()
 
         # Verbindung gezielt mit der BSSID des stärksten AP aufbauen.
         print("Connecting to WLAN...")
@@ -99,6 +67,47 @@ class WLANHelper:
         print("Connected to WLAN.")
         print("Network config:", self.network_config)
         print("Connection RSSI: {} dBm".format(self.rssi))
+
+    # WLAN-Netze scannen, stärksten Access Point mit passender SSID in
+    # self.access_point ablegen und dessen BSSID (bytes) zurückgeben.
+    # Das WLAN-Interface muss dafür bereits aktiv sein.
+    def wlan_strongest_ap(self):
+        wlan = network.WLAN(network.STA_IF)
+
+        print("Scanning for WLAN networks...")
+
+        # Verfügbare WLAN-Netze scannen
+        self.available_networks = wlan.scan()
+
+        # Nur Access Points mit exakt passender SSID berücksichtigen.
+        matching_networks = [
+            ap for ap in self.available_networks
+            if ap[0].decode("utf-8") == self.ssid
+        ]
+
+        if not matching_networks:
+            raise OSError("WLAN network '{}' not found".format(self.ssid))
+
+        # Ein höherer (weniger negativer) RSSI-Wert ist besser.
+        strongest_ap = max(matching_networks, key=lambda ap: ap[3])
+
+        ssid, bssid, channel, rssi, authmode, hidden = strongest_ap
+
+        self.access_point = {
+            "ssid": ssid.decode("utf-8"),
+            "bssid": ubinascii.hexlify(bssid, ":").decode("utf-8"),
+            "channel": channel,
+            "rssi": rssi,
+            "authmode": authmode
+        }
+
+        print("Selected access point:")
+        print("  SSID:   {}".format(self.access_point["ssid"]))
+        print("  BSSID:  {}".format(self.access_point["bssid"]))
+        print("  Channel: {}".format(self.access_point["channel"]))
+        print("  RSSI:   {} dBm".format(self.access_point["rssi"]))
+
+        return bssid
 
     # WLAN trennen und deaktivieren
     def wlan_disconnect(self):
