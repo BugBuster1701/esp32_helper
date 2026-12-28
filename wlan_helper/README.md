@@ -19,7 +19,7 @@ Kommt innerhalb von 30 Sekunden keine Verbindung zustande (z.B. bei falschem Pas
 
 ### wlan_strongest_ap()
 WLAN Scan, SSID-Filter und Auswahl des stärksten Access Points, Rückgabe ist dit RSSI.
-Das Interface muss dafür aktiv sein. 
+Das Interface muss dafür aktiv sein. Wird automatisch aufgerufen von `wlan_connect()`.
 
 ### wlan_disconnect()
 WLAN trennen und deaktivieren.
