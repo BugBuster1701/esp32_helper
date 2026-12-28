@@ -11,6 +11,7 @@ Sammlung eigenständiger MicroPython-Hilfsklassen für den ESP32. Der Code läuf
 - Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`.
 - Die README beschreibt jede Klasse in einem eigenen Abschnitt und verweist für die Nutzung auf die `_test.py`-Datei.
 - Die Beispiele importieren flach (`from wlan_helper import WLANHelper`). Klasse und Beispiel müssen auf dem Board also im selben Verzeichnis oder im `sys.path` liegen.
+- `MQTTHelper` braucht zwei weitere Module: `umqttsimple.py` (im selben Verzeichnis) und für das Beispiel `wlan_helper.py` aus `wlan_helper/`. `mqtt_helper.py` selbst baut keine WLAN-Verbindung auf, sie muss vor `mqtt_connect()` stehen.
 
 ## Ausführen und Testen
 
@@ -25,12 +26,28 @@ mpremote mount . run wlan_helper_test.py
 
 In `wlan_helper_test.py` müssen vorher SSID, Passwort und Hostname eingetragen werden. Echte Zugangsdaten nicht committen.
 
+Für `mqtt_helper_test.py` reicht `mount` im Unterverzeichnis nicht, weil `wlan_helper.py` in einem anderen Verzeichnis liegt. Vom Projektverzeichnis aus (noch nicht auf einem Board ausprobiert):
+
+```
+mpremote mount . exec "import sys; sys.path.extend(['/remote/mqtt_helper', '/remote/wlan_helper'])" run mqtt_helper/mqtt_helper_test.py
+```
+
+Dort müssen zusätzlich Adresse, Port, Benutzer und Passwort des MQTT-Brokers eingetragen werden.
+
 ## WLANHelper
 
 - `wlan_connect()` scannt, wählt unter den Access Points mit exakt passender SSID den mit dem höchsten RSSI und verbindet gezielt mit dessen BSSID. Scan, SSID-Filter und Auswahl stecken in `wlan_strongest_ap()`, das `available_networks` und `access_point` setzt und die BSSID als `bytes` zurückgibt. Das Interface muss dafür aktiv sein. Diese Auswahl ist der Zweck der Klasse (Router plus Repeater mit gleicher SSID) und muss bei Änderungen erhalten bleiben.
 - Ergebnisse stehen danach in Attributen (`mac_address`, `network_config`, `rssi`, `access_point`, `available_networks`), `wlan_connect()` gibt nichts zurück.
 - Wird die SSID nicht gefunden oder kommt innerhalb von `timeout` Sekunden (Standard 30) keine Verbindung zustande, wirft sie `OSError`. Nach einem Timeout ist das WLAN-Interface deaktiviert.
 - Der Ländercode ist fest auf `DE` gesetzt.
+
+## MQTTHelper
+
+- Ablauf: Objekt anlegen, `mqtt_connect()`, dann `mqtt_publish()` bzw. `mqtt_set_callback()` und `mqtt_subscribe()`, eingehende Nachrichten mit `mqtt_check_msg()` abholen, am Ende `mqtt_disconnect()`. Der Callback muss vor `mqtt_subscribe()` gesetzt sein.
+- Bei `OSError` in `mqtt_connect()`, `mqtt_publish()` und `mqtt_check_msg()` wartet die Klasse 5 Sekunden und startet das Board neu (`machine.reset()`). Anders als `WLANHelper` gibt sie den Fehler nicht an den Aufrufer weiter.
+- Lehnt der Broker die Anmeldung ab (`MQTTException`, z.B. falsches Passwort), wirft `mqtt_connect()` `OSError` und startet nicht neu.
+- `topic_pub` wird nur gespeichert. `mqtt_publish()` erwartet das vollständige Topic.
+- `umqttsimple.py` stammt von Random Nerd Tutorials (Rui Santos) und ist angepasst: `publish()` wandelt `float` in Text mit zwei Nachkommastellen um, und Texte werden vor der Längenberechnung als UTF-8 kodiert (Umlaute). QoS 2 wird nicht unterstützt.
 
 ## Konventionen
 

@@ -17,3 +17,14 @@ Kommt innerhalb von 30 Sekunden keine Verbindung zustande (z.B. bei falschem Pas
 Nutzung siehe Datei `wlan_helper_test.py`
 
 Details siehe [WLANHelper Readme](./wlan_helper/README.md)
+
+## MQTTHelper
+Klasse bekommt Adresse, Port, Benutzer und Passwort des MQTT-Brokers sowie eine Client-ID und kann damit Nachrichten senden und Topics abonnieren.
+
+Die WLAN Verbindung muss vorher stehen, z.B. über `WLANHelper`. Zusätzlich wird die mitgelieferte Datei `umqttsimple.py` benötigt.
+
+Lehnt der Broker die Anmeldung ab (z.B. bei falschem Passwort), wird ein `OSError` ausgelöst. Bei Netzwerkfehlern beim Verbinden, Senden oder Empfangen startet der ESP32 nach 5 Sekunden neu.
+
+Nutzung siehe Datei `mqtt_helper_test.py`
+
+Details siehe [MQTTHelper Readme](./mqtt_helper/README.md)
