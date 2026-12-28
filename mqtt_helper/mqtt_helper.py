@@ -1,6 +1,6 @@
 import machine
 from time import sleep
-from umqttsimple import MQTTClient
+from umqttsimple import MQTTClient, MQTTException
 
 class MQTTHelper:
     def __init__(self, mqtt_server, mqtt_port, mqtt_user, mqtt_passw, client_id, topic_pub):
@@ -23,6 +23,11 @@ class MQTTHelper:
         except OSError as e:
             print('Failed to connect to MQTT broker. Reconnecting...')
             self.restart_and_reconnect()
+        except MQTTException as e:
+            # Broker lehnt die Anmeldung ab (z.B. falsches Passwort). Ein Neustart
+            # hilft hier nicht, deshalb Fehler an den Aufrufer weitergeben.
+            self.client.sock.close()
+            raise OSError('MQTT broker {} rejected the connection (return code {}), check user and password'.format(self.mqtt_server, e.args[0]))
 
     def restart_and_reconnect(self):
         sleep(5)

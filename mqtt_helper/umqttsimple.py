@@ -2,6 +2,7 @@
 # Random Nerd Tutorials
 # https://randomnerdtutorials.com/micropython-mqtt-esp32-esp8266/
 # Angepasst: wenn in publish das msg ein float, Umwandlung float in bytes
+# Angepasst: Texte werden vor der Längenberechnung in UTF-8 bytes gewandelt (Umlaute)
 try:
     import usocket as socket
 except:
@@ -12,13 +13,17 @@ from ubinascii import hexlify
 class MQTTException(Exception):
     pass
 
+# len() zählt bei str Zeichen, MQTT braucht die Länge in Bytes.
+def _to_bytes(s):
+    return s.encode('utf-8') if isinstance(s, str) else s
+
 class MQTTClient:
 
     def __init__(self, client_id, server, port=0, user=None, password=None, keepalive=0,
                  ssl=False, ssl_params={}):
         if port == 0:
             port = 8883 if ssl else 1883
-        self.client_id = client_id
+        self.client_id = _to_bytes(client_id)
         self.sock = None
         self.server = server
         self.port = port
@@ -26,8 +31,8 @@ class MQTTClient:
         self.ssl_params = ssl_params
         self.pid = 0
         self.cb = None
-        self.user = user
-        self.pswd = password
+        self.user = _to_bytes(user)
+        self.pswd = _to_bytes(password)
         self.keepalive = keepalive
         self.lw_topic = None
         self.lw_msg = None
@@ -54,8 +59,8 @@ class MQTTClient:
     def set_last_will(self, topic, msg, retain=False, qos=0):
         assert 0 <= qos <= 2
         assert topic
-        self.lw_topic = topic
-        self.lw_msg = msg
+        self.lw_topic = _to_bytes(topic)
+        self.lw_msg = _to_bytes(msg)
         self.lw_qos = qos
         self.lw_retain = retain
 
@@ -118,6 +123,8 @@ class MQTTClient:
         if isinstance(msg, float):
             # msg = str(msg).encode('utf-8')
             msg = f"{msg:.2f}".encode('utf-8')
+        topic = _to_bytes(topic)
+        msg = _to_bytes(msg)
         pkt = bytearray(b"\x30\0\0\0")
         pkt[0] |= qos << 1 | retain
         sz = 2 + len(topic) + len(msg)
@@ -154,6 +161,7 @@ class MQTTClient:
 
     def subscribe(self, topic, qos=0):
         assert self.cb is not None, "Subscribe callback is not set"
+        topic = _to_bytes(topic)
         pkt = bytearray(b"\x82\0\0\0")
         self.pid += 1
         struct.pack_into("!BH", pkt, 1, 2 + 2 + len(topic) + 1, self.pid)
