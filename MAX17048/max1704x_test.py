@@ -33,6 +33,9 @@ print("Ladezustand (%):", my_sensor.getSoc())
 # Get the compensation value
 print("Kompensationswert:", my_sensor.getCompensateValue())
 
+# Set the alert threshold (in percentage)
+my_sensor.setAlertThreshold(20)  # Set alert threshold to 20%
+
 # Get the alert threshold
 print("Alarmschwelle (%):", my_sensor.getAlertThreshold())
 
