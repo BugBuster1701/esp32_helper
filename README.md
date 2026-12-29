@@ -48,3 +48,12 @@ Ausgegeben werden nur die Buchstaben A bis Z und Leerzeichen, alle anderen Zeich
 Nutzung siehe Datei `morsecode_generator_led_test.py`
 
 Details siehe [MorseCodeGenerator Readme](./MorseCodeGenerator/README.md)
+
+## MAX17048
+Klasse fragt über I2C die Akkuwerte vom Fuel Gauge MAX17048 ab: Zellspannung, Ladezustand in Prozent und ob gerade geladen oder entladen wird.
+
+Beim Anlegen werden die Pins für SDA und SCL angegeben (Standard 12 und 13, RP2040). Antwortet der Sensor nicht, wird ein `ValueError` ausgelöst.
+
+Nutzung siehe Datei `max1704x_test.py`
+
+Details siehe [MAX17048 Readme](./MAX17048/README.md)

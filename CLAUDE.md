@@ -8,7 +8,7 @@ Sammlung eigenständiger MicroPython-Hilfsklassen für den ESP32. Der Code läuf
 
 ## Aufbau
 
-- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`. Ausnahmen sind `RTCStore/` mit `rtc_store_struct.py` und `rtc_store_struct_test.py` sowie `MorseCodeGenerator/` mit `morsecode_generator_led.py` und `morsecode_generator_led_test.py`.
+- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`. Ausnahmen sind `RTCStore/` mit `rtc_store_struct.py` und `rtc_store_struct_test.py`, `MorseCodeGenerator/` mit `morsecode_generator_led.py` und `morsecode_generator_led_test.py` sowie `MAX17048/` mit `max1704x.py` und `max1704x_test.py`.
 - Die README beschreibt jede Klasse in einem eigenen Abschnitt und verweist für die Nutzung auf die `_test.py`-Datei.
 - Die Beispiele importieren flach (`from wlan_helper import WLANHelper`). Klasse und Beispiel müssen auf dem Board also im selben Verzeichnis oder im `sys.path` liegen.
 - `MQTTHelper` braucht zwei weitere Module: `umqttsimple.py` (im selben Verzeichnis) und für das Beispiel `wlan_helper.py` aus `wlan_helper/`. `mqtt_helper.py` selbst baut keine WLAN-Verbindung auf, sie muss vor `mqtt_connect()` stehen.
@@ -62,6 +62,17 @@ Dort müssen zusätzlich Adresse, Port, Benutzer und Passwort des MQTT-Brokers e
 - `MORSE_CODE` enthält nur die Buchstaben A bis Z. Ziffern, Umlaute und Satzzeichen werden ohne Meldung übersprungen.
 - `text_to_morse()` trennt Buchstaben durch ein Leerzeichen und Wörter durch drei. `morse_to_blink()` verlässt sich darauf. Die Zeiten stehen in `MorseCodeGenerator/README.md`, nach der letzten Ausgabe folgen noch 300 ms Pause.
 - `morsecode_generator_led_test.py` braucht keine Einträge und blinkt `SOS` auf Pin 22.
+
+## MAX17048
+
+- Klasse `max1704x` für den LiPo-Fuel-Gauge MAX17048 (I2C-Adresse `0x36`). Datenblatt und Board-Bilder liegen in `MAX17048/doc_max17048/`.
+- Der Konstruktor nimmt `_id`, `sda_pin` (Standard 12), `scl_pin` (Standard 13) und `freq`. Er verwendet `SoftI2C`, `_id` wird nur gespeichert. Antwortet der Sensor nicht, wirft er `ValueError`.
+- `reset()` ist ein Power-On-Reset (`0x5400` an Register `0xFE`): Er setzt alle Register auf die Standardwerte und schätzt den Ladezustand neu, was nur bei ruhendem Akku sinnvoll ist. Der Konstruktor ruft ihn deshalb bewusst nicht auf. Der Chip bestätigt den Befehl nicht, der `OSError` wird abgefangen.
+- `setAlertThreshold()` begrenzt auf 1 bis 32 Prozent.
+- `getVCell()` liefert Volt, `getSoc()` Prozent (auf 100 begrenzt). `getCRate()` liefert die Änderung des Ladezustands in Prozent pro Stunde, `getChargeState()` macht daraus ab ±0,5 `charging`, `discharging` oder `idle`.
+- `getVCell()` rechnet mit den oberen 12 Bit zu je 1,25 mV. Das ist die Anpassung an den MAX17048.
+- Die Register-Konstanten sind mit `const()` in der Klasse definiert und werden in den Methoden ohne `self.` benutzt. Das setzt die Konstanten-Ersetzung von MicroPython voraus.
+- `max1704x_test.py` ist auf den Lolin32 Lite eingestellt (SDA 19, SCL 23, Variable `SCK`). Für andere Boards die Pins umstellen.
 
 ## Konventionen
 
