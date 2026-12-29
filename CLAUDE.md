@@ -8,7 +8,7 @@ Sammlung eigenständiger MicroPython-Hilfsklassen für den ESP32. Der Code läuf
 
 ## Aufbau
 
-- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`. Ausnahmen sind `RTCStore/` mit `rtc_store_struct.py` und `rtc_store_struct_test.py`, `MorseCodeGenerator/` mit `morsecode_generator_led.py` und `morsecode_generator_led_test.py` sowie `MAX17048/` mit `max1704x.py` und `max1704x_test.py`.
+- Jede Klasse liegt in einem eigenen Unterverzeichnis `<name>/` mit der Klasse in `<name>.py` und einem Nutzungsbeispiel in `<name>_test.py`. Ausnahmen sind `RTCStore/` mit `rtc_store_struct.py` und `rtc_store_struct_test.py`, `MorseCodeGenerator/` mit `morsecode_generator_led.py` und `morsecode_generator_led_test.py`, `MAX17048/` mit `max1704x.py` und `max1704x_test.py` sowie `GY21_SHT21/` mit `gy21_sht21_temp_rh.py` und `gy21_sht21_temp_rh_test.py`.
 - Die README beschreibt jede Klasse in einem eigenen Abschnitt und verweist für die Nutzung auf die `_test.py`-Datei.
 - Die Beispiele importieren flach (`from wlan_helper import WLANHelper`). Klasse und Beispiel müssen auf dem Board also im selben Verzeichnis oder im `sys.path` liegen.
 - `MQTTHelper` braucht zwei weitere Module: `umqttsimple.py` (im selben Verzeichnis) und für das Beispiel `wlan_helper.py` aus `wlan_helper/`. `mqtt_helper.py` selbst baut keine WLAN-Verbindung auf, sie muss vor `mqtt_connect()` stehen.
@@ -73,6 +73,14 @@ Dort müssen zusätzlich Adresse, Port, Benutzer und Passwort des MQTT-Brokers e
 - `getVCell()` rechnet mit den oberen 12 Bit zu je 1,25 mV. Das ist die Anpassung an den MAX17048.
 - Die Register-Konstanten sind mit `const()` in der Klasse definiert und werden in den Methoden ohne `self.` benutzt. Das setzt die Konstanten-Ersetzung von MicroPython voraus.
 - `max1704x_test.py` ist auf den Lolin32 Lite eingestellt (SDA 19, SCL 23, Variable `SCK`). Für andere Boards die Pins umstellen.
+
+## GY21_SHT21
+
+- Klasse `SHT21` für den Temperatur- und Feuchtesensor SHT21/HTU21 auf dem GY-21-Modul (I2C-Adresse `0x40`). Datenblätter und Anschlusspläne liegen in `GY21_SHT21/doc_GY-21_HTU21_SHT21/`.
+- Der Konstruktor nimmt `scl_pin` (Standard 23) und `sda_pin` (Standard 19), das sind die Pins beim Lolin32 Lite. Beim üblichen ESP32 (SCL 22, SDA 21) müssen sie angegeben werden. SCL steht vor SDA, anders als bei `max1704x`. Er verwendet `I2C(0)` und prüft nicht, ob der Sensor antwortet.
+- `read_temperature()` und `read_humidity()` liefern bereits °C bzw. Prozent, nicht die Rohwerte. Die Rohwerte kommen aus `read_sensor(CMD_TEMP)` bzw. `read_sensor(CMD_HUM)`, umgerechnet wird mit `calc_temperature()` und `calc_humidity()`.
+- Gemessen wird ohne Clock Stretching (`0xF3`, `0xF5`): Die Klasse wartet fest 86 ms (Temperatur) bzw. 30 ms (Feuchte) und liest dann.
+- Das dritte Byte (CRC) wird gelesen, aber nicht geprüft. Die Feuchte wird nicht auf 0 bis 100 begrenzt.
 
 ## Konventionen
 

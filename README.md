@@ -57,3 +57,14 @@ Beim Anlegen werden die Pins für SDA und SCL angegeben (Standard 12 und 13, RP2
 Nutzung siehe Datei `max1704x_test.py`
 
 Details siehe [MAX17048 Readme](./MAX17048/README.md)
+
+## GY21_SHT21
+Klasse liest über I2C Temperatur und Luftfeuchtigkeit vom Sensor SHT21 bzw. HTU21 auf dem GY-21 Modul.
+
+Beim Anlegen werden die Pins für SCL und SDA angegeben (Standard 23 und 19, Lolin32 Lite).
+
+`read_temperature()` liefert den Wert in °C, `read_humidity()` den Wert in %.
+
+Nutzung siehe Datei `gy21_sht21_temp_rh_test.py`
+
+Details siehe [GY21_SHT21 Readme](./GY21_SHT21/README.md)
