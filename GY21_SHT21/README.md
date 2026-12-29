@@ -12,14 +12,17 @@ Initialisiert mit den PINs für SDA und SCL. Beispiele:
 Siehe dazu auch Beispieldatei `gy21_sht21_temp_rh_test.py`.
 
 ## read_temperature()
-Liest die Temperatur Rohdaten aus. Für den Wert in °C muss `calc_temperature()` anschließend genutzt werden.
+Liest die Temperatur aus und gibt diese in °C aus.
 
 ## read_humidity()
-Liest die Feuchtigkeit Rohdaten aus. Für den Wert in °C muss `calc_humidity()` anschließend genutzt werden.
+Liest die Feuchtigkeit aus und gibt diese in % aus
 
 ## calc_temperature()
-Berechnet aus den Rohdaten der Temperatur den Wert in °C um.
+Berechnet aus den Rohdaten die Temperatur, wird von `read_temperature()` intern bereits aufgerufen.
 
 ## calc_humidity()
-Berechnet aus den Rohdaten der Feuchtigkeit den Wert in % um.
+Berechnet aus den Rohdaten die Feuchtigkeit, wird von `read_humidity()` intern bereits aufgerufen.
 
+## read_sensor()
+Die Rohwerte auslesen, `read_sensor(CMD_TEMP)` bzw. `read_sensor(CMD_HUM)`.
+Wird von `read_temperature()` bzw. `read_humidity()` intern bereits aufgerufen.
