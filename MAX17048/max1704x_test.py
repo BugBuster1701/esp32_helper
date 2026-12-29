@@ -18,6 +18,9 @@ SCK = 23 # Konstante SCL bei Lolin32 Lite, Standard 22
 #SCK=13
 my_sensor = max1704x(_id, sda_pin=SDA, scl_pin=SCK)
 
+# Reset
+my_sensor.reset()
+
 # Get the I2C address of the sensor
 print("I2C-Adresse des Sensors:", hex(my_sensor.address()))
 

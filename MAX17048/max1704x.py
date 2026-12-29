@@ -43,7 +43,6 @@ class max1704x:
 
         if not self.sensor_exists():
             raise ValueError("MAX1704X sensor not found on I2C bus.")
-        self.reset()
 
 
 
@@ -81,9 +80,14 @@ class max1704x:
 
     def reset(self):
         """
-        Resets the sensor.
+        Resets the sensor (power-on reset, includes a quick start).
+        Restores all registers to their default values.
         """
-        self.__writeRegister(REGISTER_COMMAND, binascii.unhexlify('0054'))
+        try:
+            self.__writeRegister(REGISTER_COMMAND, binascii.unhexlify('5400'))
+        except OSError:
+            # The IC does not acknowledge the reset command
+            pass
         time.sleep(self._MAX1704X_RESET_SOC_READY)
 
     def getVCell(self):
@@ -123,11 +127,11 @@ class max1704x:
 
     def setAlertThreshold(self, threshold):
         """
-        Sets the alert level.
+        Sets the alert level in percent (1 to 32).
         """
-        self.threshold = 32 - threshold if threshold < 32 else 32
-        buf = self.__readConfigRegister()
-        buf[1] = (buf[1] & 0xE0) | self.threshold
+        threshold = max(1, min(threshold, 32))
+        buf = bytearray(self.__readConfigRegister())
+        buf[1] = (buf[1] & 0xE0) | (32 - threshold)
         self.__writeConfigRegister(buf)
 
     def inAlert(self):
@@ -140,7 +144,9 @@ class max1704x:
         """
         Clears the alert.
         """
-        self.__readConfigRegister()
+        buf = bytearray(self.__readConfigRegister())
+        buf[1] &= 0xDF  # ALRT bit
+        self.__writeConfigRegister(buf)
 
     def quickStart(self):
         """
@@ -200,13 +206,13 @@ class max1704x:
 
     def __readRegister(self, address):
         """
-        Reads the register at the specified address, always returns a 2-byte bytearray.
+        Reads the register at the specified address, always returns 2 bytes.
         """
         return self.i2c.readfrom_mem(self.max1704xAddress, address, 2)
 
     def __readConfigRegister(self):
         """
-        Reads the configuration register, always returns a 2-byte bytearray.
+        Reads the configuration register, always returns 2 bytes.
         """
         return self.__readRegister(REGISTER_CONFIG)
 
