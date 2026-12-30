@@ -65,6 +65,8 @@ Beim Anlegen werden die Pins für SCL und SDA angegeben (Standard 23 und 19, Lol
 
 `read_temperature()` liefert den Wert in °C, `read_humidity()` den Wert in %.
 
+Ist der Sensor nicht angeschlossen, wird beim Lesen ein `OSError` ausgelöst.
+
 Nutzung siehe Datei `gy21_sht21_temp_rh_test.py`
 
 Details siehe [GY21_SHT21 Readme](./GY21_SHT21/README.md)

@@ -78,6 +78,7 @@ Dort müssen zusätzlich Adresse, Port, Benutzer und Passwort des MQTT-Brokers e
 
 - Klasse `SHT21` für den Temperatur- und Feuchtesensor SHT21/HTU21 auf dem GY-21-Modul (I2C-Adresse `0x40`). Datenblätter und Anschlusspläne liegen in `GY21_SHT21/doc_GY-21_HTU21_SHT21/`.
 - Der Konstruktor nimmt `scl_pin` (Standard 23) und `sda_pin` (Standard 19), das sind die Pins beim Lolin32 Lite. Beim üblichen ESP32 (SCL 22, SDA 21) müssen sie angegeben werden. SCL steht vor SDA, anders als bei `max1704x`. Er verwendet `I2C(0)` und prüft nicht, ob der Sensor antwortet.
+- Ist der Sensor nicht angeschlossen, wirft erst das Lesen `OSError` (`[Errno 19] ENODEV`). `gy21_sht21_temp_rh_test.py` gibt die Meldung aus und bricht mit dem Fehler ab (`raise`).
 - `read_temperature()` und `read_humidity()` liefern bereits °C bzw. Prozent, nicht die Rohwerte. Die Rohwerte kommen aus `read_sensor(CMD_TEMP)` bzw. `read_sensor(CMD_HUM)`, umgerechnet wird mit `calc_temperature()` und `calc_humidity()`.
 - Gemessen wird ohne Clock Stretching (`0xF3`, `0xF5`): Die Klasse wartet fest 86 ms (Temperatur) bzw. 30 ms (Feuchte) und liest dann.
 - Das dritte Byte (CRC) wird gelesen, aber nicht geprüft. Die Feuchte wird nicht auf 0 bis 100 begrenzt.
